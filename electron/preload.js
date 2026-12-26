@@ -9,4 +9,9 @@ contextBridge.exposeInMainWorld("whiskers", {
     ipcRenderer.on("url-changed", (_event, url) => callback(url)),
   onNavState: (callback) =>
     ipcRenderer.on("nav-state", (_event, state) => callback(state)),
+    newTab: () => ipcRenderer.send("new-tab"),
+  switchTab: (id) => ipcRenderer.send("switch-tab", id),
+  closeTab: (id) => ipcRenderer.send("close-tab", id),
+  onTabsUpdated: (callback) =>
+    ipcRenderer.on("tabs-updated", (_event, state) => callback(state)),
 });
