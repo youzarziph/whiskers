@@ -1,35 +1,29 @@
 const { WebContentsView } = require("electron");
 const { normalizeInput } = require("./url");
 
-const SIDEBAR_WIDTH = 240; // must match --sidebar-width in styles.css
-const TOOLBAR_HEIGHT = 52; // must match --toolbar-height in styles.css
+
 const HOME_URL = "https://duckduckgo.com";
 
-function createTabManager(win) {
+function createTabManager(win, ui) {
   let tabs = []; // each tab: { id, view, title, url }
   let activeId = null;
   let nextId = 1;
 
   const getActiveTab = () => tabs.find((tab) => tab.id === activeId);
 
-  // Place every page view right of the sidebar and below the toolbar,
-  // and show only the active tab.
-  function layout() {
-    const [width, height] = win.getContentSize();
+
+  // Place every page view where the layout says, and show only the active tab.
+function layout() {
+    const bounds = ui.getPageBounds();
     for (const tab of tabs) {
-      tab.view.setBounds({
-        x: SIDEBAR_WIDTH,
-        y: TOOLBAR_HEIGHT,
-        width: Math.max(width - SIDEBAR_WIDTH, 0),
-        height: Math.max(height - TOOLBAR_HEIGHT, 0),
-      });
+      tab.view.setBounds(bounds);
       tab.view.setVisible(tab.id === activeId);
     }
   }
 
   // Tell the sidebar which tabs exist.
   function sendTabs() {
-    win.webContents.send("tabs-updated", {
+        ui.sendToSidebar("tabs-updated", {
       tabs: tabs.map(({ id, title, url }) => ({ id, title, url })),
       activeId,
     });
@@ -40,11 +34,11 @@ function createTabManager(win) {
     const tab = getActiveTab();
     if (!tab) return;
     const history = tab.view.webContents.navigationHistory;
-    win.webContents.send("nav-state", {
+        ui.sendToToolbar("nav-state", {
       canGoBack: history.canGoBack(),
       canGoForward: history.canGoForward(),
     });
-    win.webContents.send("url-changed", tab.url);
+        ui.sendToToolbar("url-changed", tab.url);
   }
 
   function switchTab(id) {
@@ -63,6 +57,7 @@ function createTabManager(win) {
     const tab = { id: nextId++, view, title: "New Tab", url };
     tabs.push(tab);
     win.contentView.addChildView(view);
+        ui.raise();
 
     const contents = view.webContents;
 
@@ -137,6 +132,17 @@ function createTabManager(win) {
     if (tab) tab.view.webContents.reload();
   }
 
+    function closeActiveTab() {
+    if (activeId !== null) closeTab(activeId);
+  }
+
+  function cycleTab(direction) {
+    if (tabs.length < 2) return;
+    const index = tabs.findIndex((tab) => tab.id === activeId);
+    const next = (index + direction + tabs.length) % tabs.length;
+    switchTab(tabs[next].id);
+  }
+
   return {
     createTab,
     switchTab,
@@ -145,6 +151,8 @@ function createTabManager(win) {
     goBack,
     goForward,
     reload,
+    closeActiveTab,
+    cycleTab,
     layout,
     sendTabs,
     sendNavState,

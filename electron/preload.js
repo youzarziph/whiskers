@@ -14,4 +14,9 @@ contextBridge.exposeInMainWorld("whiskers", {
   closeTab: (id) => ipcRenderer.send("close-tab", id),
   onTabsUpdated: (callback) =>
     ipcRenderer.on("tabs-updated", (_event, state) => callback(state)),
+    setSettings: (patch) => ipcRenderer.send("set-settings", patch),
+  onSettings: (callback) =>
+    ipcRenderer.on("settings-changed", (_event, settings) => callback(settings)),
+  onFocusAddress: (callback) =>
+    ipcRenderer.on("focus-address", () => callback()),
 });

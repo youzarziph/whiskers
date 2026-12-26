@@ -1,0 +1,46 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+}
+
+/* Back and forward read as active only when they can be used. */
+.nav-btn:not(:disabled) {
+  color: var(--text);
+}
+
+.address {
+  flex: 1;
+  margin: 0;
+}
+
+.address input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+.address input::placeholder {
+  color: var(--text-dim);
+}
+
+.address input:focus {
+  border-color: var(--accent);
+}
